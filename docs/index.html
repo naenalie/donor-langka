@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donor Langka: cari darah langka tanpa membuka daftar</title>
+<meta name="description" content="Rumah sakit mencari donor darah langka di bank darah tanpa saling membuka daftar. Hanya permintaan yang disetujui dokter yang bisa dicocokkan.">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<header class="kop">
+  <p class="kop-kecil">Formulir pencocokan · data sintetis</p>
+  <h1>Donor Langka</h1>
+  <p class="lead">Rumah sakit menanyakan ke bank darah apakah ada kantong yang cocok untuk pasien bergolongan langka. Bank darah tidak tahu pasien siapa dan golongan apa yang dicari. Rumah sakit tidak bisa melihat isi daftar donor. Hanya permintaan yang disetujui dokter pengawas yang bisa cocok.</p>
+  <p class="kenapa">Kenapa perlu: daftar donor Rh negatif dan fenotipe langka adalah data kesehatan ribuan orang, dan daftar pasien rumah sakit juga begitu. Cara biasa (kirim daftar lewat pesan atau telepon) membuat salah satu pihak memegang data pihak lain.</p>
+  <p class="mode" id="mode">Server berjalan di tab ini (Web Worker).</p>
+</header>
+
+<main>
+  <section class="lembar" id="pasien">
+    <div class="judul-lembar"><span class="no">1</span><h2>Pasien yang butuh darah langka</h2></div>
+    <p class="ket">Setiap baris jadi satu permintaan: golongan ABO dan Rh pasien, ditambah antigen yang harus dihindari karena pasien punya antibodinya (hasil skrining lab).</p>
+    <div class="tabel-wrap">
+      <table class="tabel" id="tabel-pasien">
+        <thead><tr><th>No. rekam medis</th><th>Golongan</th><th>Hindari antigen</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <form class="tambah" id="form-tambah">
+      <label>Golongan
+        <select id="tambah-gol"></select>
+      </label>
+      <fieldset class="antigen" id="tambah-antigen"><legend>Hindari</legend></fieldset>
+      <button type="submit" class="tombol-kedua">Tambah pasien</button>
+      <button type="button" class="tombol-kedua" id="acak">Acak ulang 8 pasien</button>
+    </form>
+  </section>
+
+  <section class="lembar" id="atur">
+    <div class="judul-lembar"><span class="no">2</span><h2>Aturan pemeriksaan</h2></div>
+    <div class="isian">
+      <label for="p">Bagian permintaan yang dibuka ke dokter
+        <span class="nilai" id="p-nilai">25%</span>
+      </label>
+      <input type="range" id="p" min="0.05" max="1" step="0.05" value="0.25">
+      <p class="ket">Dokter melihat isi sebagian permintaan saja (dipilih acak oleh dokter), memeriksa hasil skrining lab-nya, lalu menandatangani semua permintaan tanpa melihat sisanya. 100% berarti dokter melihat semuanya.</p>
+    </div>
+    <div class="isian">
+      <label class="centang"><input type="checkbox" id="sembunyi"> Bank menyembunyikan jumlah golongan yang tersedia</label>
+      <p class="ket">Bank menambah titik palsu sampai 640 (semua kemungkinan golongan × antigen), jadi rumah sakit tidak tahu berapa jenis kantong yang ada.</p>
+    </div>
+    <div class="isian">
+      <label for="nakal">Uji rumah sakit nakal: tambahkan permintaan tanpa hasil lab
+        <span class="nilai" id="nakal-nilai">0</span>
+      </label>
+      <input type="range" id="nakal" min="0" max="40" step="1" value="0">
+      <p class="ket" id="peluang">Rumah sakit jujur.</p>
+    </div>
+    <button id="jalan" class="tombol">Cari donor</button>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="lembar" id="alur">
+    <div class="judul-lembar"><span class="no">3</span><h2>Pesan yang lewat</h2></div>
+    <div class="lajur">
+      <div class="lajur-kepala"><span>Rumah sakit</span><span>Dokter pengawas</span><span>Bank darah</span></div>
+      <ol id="pesan" class="pesan"><li class="kosong">Belum ada pesan. Tekan "Cari donor".</li></ol>
+    </div>
+    <p class="ket" id="ringkas"></p>
+  </section>
+
+  <section class="lembar" id="hasil">
+    <div class="judul-lembar"><span class="no">4</span><h2>Hasil untuk rumah sakit</h2></div>
+    <div class="tabel-wrap">
+      <table class="tabel" id="tabel-hasil">
+        <thead><tr><th>Pasien</th><th>Permintaan</th><th>Hasil</th></tr></thead>
+        <tbody><tr><td colspan="3" class="kosong">Belum dicari.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="lembar" id="dilihat">
+    <div class="judul-lembar"><span class="no">5</span><h2>Apa yang dilihat tiap pihak</h2></div>
+    <div class="tiga">
+      <div>
+        <h3>Dokter pengawas</h3>
+        <div id="lihat-dokter" class="lihat"><p class="kosong">Belum ada.</p></div>
+      </div>
+      <div>
+        <h3>Bank darah</h3>
+        <div id="lihat-bank" class="lihat"><p class="kosong">Belum ada.</p></div>
+      </div>
+      <div>
+        <h3>Kalau pakai cara biasa</h3>
+        <div id="lihat-biasa" class="lihat"><p class="kosong">Belum ada.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="kaki">
+  <p>Protokolnya mengikuti Partially-Authorized PSI dari Francesca Falzon (ETH Zürich) dan Evangelia Anna Markatou (TU Delft), "Re-visiting Authorized Private Set Intersection", PoPETS 2025. Paper itu menyebut pencocokan donor darah sebagai contoh penggunaan; aplikasi, kode dan pengukuran di sini dibuat sendiri. <a href="https://github.com/naenalie/donor-langka">Kode sumber dan hasil uji</a>.</p>
+  <p>Semua donor, pasien dan rumah sakit di halaman ini sintetis. Frekuensi golongan dibuat-buat agar golongan langka memang jarang. Ini bukan alat medis; uji silang (crossmatch) tetap wajib sebelum transfusi.</p>
+</footer>
+
+<a class="watermark" href="https://github.com/naenalie" aria-label="naenalie di GitHub">
+  <svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true">
+    <g stroke="#1b1a17" stroke-width="2.5" stroke-linejoin="round">
+      <circle class="k-ear" cx="13" cy="22" r="11"/>
+      <circle class="k-ear" cx="51" cy="22" r="11"/>
+      <circle class="k-ear-in" cx="14" cy="23" r="5.5" stroke="none"/>
+      <circle class="k-ear-in" cx="50" cy="23" r="5.5" stroke="none"/>
+      <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18"/>
+    </g>
+    <ellipse cx="32" cy="38" rx="6" ry="7.5" fill="#1b1a17"/>
+    <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#fff" opacity=".7"/>
+    <circle cx="22.5" cy="33" r="2.4" fill="#1b1a17"/>
+    <circle cx="41.5" cy="33" r="2.4" fill="#1b1a17"/>
+    <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2"/>
+    <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2"/>
+    <path d="M29 47.5q3 2.4 6 0" fill="none" stroke="#1b1a17" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <span>naenalie</span>
+</a>
+
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>

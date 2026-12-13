@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit, protocol, privacy and HTTP tests
+        run: npm test
+      - name: Quick benchmark (fails on any wrong answer)
+        run: npm run bench:quick
+      - name: Server starts and a hospital gets an answer over HTTP
+        run: |
+          DATA_DIR=$RUNNER_TEMP/data PORT=8787 node server/app.mjs &
+          sleep 2
+          curl -fsS http://localhost:8787/api/health
+          curl -fsS http://localhost:8787/ > /dev/null
+          PATIENTS=5 node scripts/demo-cli.mjs http://localhost:8787

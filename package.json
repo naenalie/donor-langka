@@ -1,0 +1,16 @@
+{
+  "name": "donor-langka",
+  "version": "1.0.0",
+  "description": "Rare blood donor matching between a blood bank and a hospital without either side opening its list: Partially-Authorized PSI (Falzon & Markatou, PoPETS 2025) with a doctor as the authorizing judge.",
+  "type": "module",
+  "license": "MIT",
+  "author": "naenalie",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/app.mjs",
+    "test": "node --test test/*.test.mjs",
+    "bench": "node bench/bench.mjs",
+    "bench:quick": "node bench/bench.mjs --quick",
+    "demo": "node scripts/demo-cli.mjs"
+  }
+}
