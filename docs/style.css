@@ -128,5 +128,6 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   .baris .isi, .baris .angka { font-size: 13px; padding: 0 8px; }
   .lajur-kepala span { padding: 8px; font-size: 12px; }
   .watermark span { display: none; }
-  .watermark { padding: 3px; }
+  .watermark { padding: 3px; position: absolute; }
+  body { position: relative; }
 }
